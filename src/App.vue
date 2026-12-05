@@ -1,203 +1,114 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
-import AppHeader from './components/AppHeader.vue'
-import SearchBar from './components/SearchBar.vue'
-import TodoList from './components/TodoList.vue'
-import TodoModal from './components/TodoModal.vue'
+import { useRouter } from 'vue-router'
+import { useUserStore } from './stores/user'
 
-const STORAGE_KEY = 'todo-tasks'
-const THEME_KEY = 'todo-theme'
+const router = useRouter()
+const userStore = useUserStore()
 
-function loadTasks() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed
-      .filter((t) => t && typeof t.id === 'string' && typeof t.title === 'string')
-      .map((t) => ({
-        id: t.id,
-        title: t.title,
-        done: Boolean(t.done),
-      }))
-  } catch (e) {
-    console.warn('Не удалось прочитать задачи из localStorage:', e)
-    return []
-  }
-}
-
-function getInitialTheme() {
-  try {
-    const saved = localStorage.getItem(THEME_KEY)
-    if (saved === 'light' || saved === 'dark') return saved
-  } catch (e) {}
-
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light'
-}
-
-function generateId() {
-  return (
-    't-' +
-    Date.now().toString(36) +
-    '-' +
-    Math.random().toString(36).slice(2, 8)
-  )
-}
-
-const tasks = ref(loadTasks())
-const searchQuery = ref('')
-const theme = ref(getInitialTheme())
-const isModalOpen = ref(false)
-const editingTask = ref(null)
-const addButtonRef = ref(null)
-const lastFocusedEl = ref(null)
-
-// Сохраняем задачи в localStorage при любых изменениях списка или статуса выполнения
-watch(
-  tasks,
-  (nextTasks) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks))
-    } catch (e) {
-      console.warn('Не удалось сохранить задачи:', e)
-    }
-  },
-  { deep: true }
-)
-
-// Применяем тему к документу и сохраняем выбор пользователя
-watch(
-  theme,
-  (nextTheme) => {
-    document.documentElement.setAttribute('data-theme', nextTheme)
-    try {
-      localStorage.setItem(THEME_KEY, nextTheme)
-    } catch (e) {}
-  },
-  { immediate: true }
-)
-
-// Сначала невыполненные задачи, затем выполненные; далее фильтрация по поисковому запросу
-const filteredTasks = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-
-  const sorted = [...tasks.value].sort((a, b) => {
-    if (a.done !== b.done) return a.done ? 1 : -1
-    return 0
-  })
-
-  if (!query) return sorted
-  return sorted.filter((t) => t.title.toLowerCase().includes(query))
-})
-
-function toggleTheme() {
-  theme.value = theme.value === 'dark' ? 'light' : 'dark'
-}
-
-function openCreateModal() {
-  editingTask.value = null
-  lastFocusedEl.value = addButtonRef.value
-  isModalOpen.value = true
-}
-
-function openEditModal(task, triggerEl) {
-  editingTask.value = task
-  lastFocusedEl.value = triggerEl || addButtonRef.value
-  isModalOpen.value = true
-}
-
-async function closeModal() {
-  isModalOpen.value = false
-  editingTask.value = null
-  await nextTick()
-  lastFocusedEl.value?.focus?.()
-}
-
-async function handleSaveTask({ id, title }) {
-  if (id) {
-    const target = tasks.value.find((t) => t.id === id)
-    if (target) {
-      target.title = title
-    }
-  } else {
-    tasks.value.push({
-      id: generateId(),
-      title,
-      done: false,
-    })
-  }
-
-  isModalOpen.value = false
-  editingTask.value = null
-  await nextTick()
-  lastFocusedEl.value?.focus?.()
-}
-
-function handleToggleTask(taskId) {
-  const target = tasks.value.find((t) => t.id === taskId)
-  if (target) {
-    target.done = !target.done
-  }
-}
-
-async function handleDeleteTask(taskId, triggerEl) {
-  const visibleBefore = filteredTasks.value
-  const index = visibleBefore.findIndex((t) => t.id === taskId)
-
-  tasks.value = tasks.value.filter((t) => t.id !== taskId)
-  await nextTick()
-
-  const items = [...document.querySelectorAll('.task-list__item')]
-  if (items.length === 0) {
-    addButtonRef.value?.focus()
-    return
-  }
-
-  const nextItem = items[index] || items[index - 1] || items[0]
-  const nextCheckbox = nextItem?.querySelector('input[type="checkbox"]')
-  if (nextCheckbox) {
-    nextCheckbox.focus()
-  } else if (triggerEl) {
-    addButtonRef.value?.focus()
-  }
+function handleLogout() {
+  userStore.logout()
+  router.push({ name: 'login' })
 }
 </script>
 
 <template>
-  <div class="app">
-    <AppHeader :theme="theme" @toggle-theme="toggleTheme" />
+  <div class="app-shell">
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
 
-    <main class="app__main">
-      <div class="container">
-        <SearchBar v-model="searchQuery" />
+    <header class="app-header">
+      <nav aria-label="Основная навигация" class="app-nav">
+        <RouterLink class="app-nav__link" :to="{ name: 'todos' }">Задачи</RouterLink>
+        <RouterLink class="app-nav__link" :to="{ name: 'about' }">О приложении</RouterLink>
 
-        <button
-          ref="addButtonRef"
-          type="button"
-          class="button"
-          @click="openCreateModal"
-        >
-          + Добавить задачу
+        <template v-if="!userStore.isAuthenticated">
+          <RouterLink class="app-nav__link" :to="{ name: 'login' }">Вход</RouterLink>
+          <RouterLink class="app-nav__link" :to="{ name: 'register' }">Регистрация</RouterLink>
+        </template>
+      </nav>
+
+      <div v-if="userStore.isAuthenticated" class="app-user">
+        <span class="app-user__email">{{ userStore.currentUser.email }}</span>
+        <button type="button" class="app-user__logout" @click="handleLogout">
+          Выйти
         </button>
-
-        <TodoList
-          :tasks="filteredTasks"
-          :has-search-query="Boolean(searchQuery.trim())"
-          @toggle="handleToggleTask"
-          @edit="openEditModal"
-          @delete="handleDeleteTask"
-        />
       </div>
-    </main>
+    </header>
 
-    <TodoModal
-      :open="isModalOpen"
-      :task="editingTask"
-      @close="closeModal"
-      @save="handleSaveTask"
-    />
+    <main id="main-content" class="app-main" tabindex="-1">
+      <RouterView />
+    </main>
   </div>
 </template>
+
+<style scoped>
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: #111827;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid currentColor;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-nav__link {
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.app-nav__link.router-link-active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.app-user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-user__email {
+  font-size: 0.95rem;
+}
+
+.app-user__logout {
+  cursor: pointer;
+  padding: 0.45rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+}
+
+.app-nav__link:focus-visible,
+.app-user__logout:focus-visible,
+.skip-link:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+</style>
