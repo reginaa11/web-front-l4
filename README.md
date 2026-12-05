@@ -1,13 +1,13 @@
-# Лабораторная работа №6 — To-Do List на Vue 3 и Vite
+# Лабораторная работа №7 — Pinia, маршруты и учебная авторизация в To-Do
 
-Приложение To-Do List, перенесённое с Sass-версии (Лабораторная работа №4) на **Vue 3 (Composition API)** и **Vite** с разделением интерфейса на компоненты (`AppHeader`, `SearchBar`, `TodoList`, `TodoItem`, `TodoModal`), поддержкой светлой и тёмной тем оформления, доступностью (`<dialog>`, `aria-labels`, управление фокусом) и сохранением состояния в `localStorage`.
+Приложение To-Do List на **Vue 3 (Composition API)** и **Vite**, расширенное управлением состоянием через **Pinia** (`pinia-plugin-persistedstate`), маршрутизацией через **Vue Router** (`createWebHashHistory`), четырьмя страницами (`LoginPage`, `RegisterPage`, `TodoPage`, `AboutPage`), защитой маршрута задач и изоляцией задач по пользователям.
 
 ## Автор
 
 - **ФИО:** Симоненко Регина Зиядиновна
 - **Группа:** ФИТ-241
 
-## Установка и запуск
+## Установка, запуск и сборка
 
 ```bash
 npm ci
