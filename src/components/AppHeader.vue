@@ -1,12 +1,11 @@
-<script setup>
-defineProps({
-  theme: {
-    type: String,
-    required: true,
-  },
-})
+<script setup lang="ts">
+defineProps<{
+  theme: 'light' | 'dark' | string
+}>()
 
-const emit = defineEmits(['toggle-theme'])
+const emit = defineEmits<{
+  'toggle-theme': []
+}>()
 </script>
 
 <template>

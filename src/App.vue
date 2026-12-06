@@ -1,13 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useUserStore } from './stores/user'
 
 const router = useRouter()
 const userStore = useUserStore()
 
-function handleLogout() {
+function handleLogout(): void {
   userStore.logout()
-  router.push({ name: 'login' })
+  void router.push({ name: 'login' })
 }
 </script>
 
@@ -17,16 +17,24 @@ function handleLogout() {
 
     <header class="app-header">
       <nav aria-label="Основная навигация" class="app-nav">
-        <RouterLink class="app-nav__link" :to="{ name: 'todos' }">Задачи</RouterLink>
-        <RouterLink class="app-nav__link" :to="{ name: 'about' }">О приложении</RouterLink>
+        <RouterLink class="app-nav__link" :to="{ name: 'todos' }"
+          >Задачи</RouterLink
+        >
+        <RouterLink class="app-nav__link" :to="{ name: 'about' }"
+          >О приложении</RouterLink
+        >
 
         <template v-if="!userStore.isAuthenticated">
-          <RouterLink class="app-nav__link" :to="{ name: 'login' }">Вход</RouterLink>
-          <RouterLink class="app-nav__link" :to="{ name: 'register' }">Регистрация</RouterLink>
+          <RouterLink class="app-nav__link" :to="{ name: 'login' }"
+            >Вход</RouterLink
+          >
+          <RouterLink class="app-nav__link" :to="{ name: 'register' }"
+            >Регистрация</RouterLink
+          >
         </template>
       </nav>
 
-      <div v-if="userStore.isAuthenticated" class="app-user">
+      <div v-if="userStore.currentUser" class="app-user">
         <span class="app-user__email">{{ userStore.currentUser.email }}</span>
         <button type="button" class="app-user__logout" @click="handleLogout">
           Выйти
