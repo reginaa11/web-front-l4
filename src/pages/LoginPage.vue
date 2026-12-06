@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
@@ -7,16 +7,16 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 
-const email = ref('')
-const password = ref('')
-const errorMessage = ref('')
+const email = ref<string>('')
+const password = ref<string>('')
+const errorMessage = ref<string>('')
 
-function handleSubmit() {
+function handleSubmit(): void {
   errorMessage.value = ''
 
   const result = userStore.login({
     email: email.value,
-    password: password.value,
+    password: password.value
   })
 
   if (!result.ok) {
@@ -24,8 +24,11 @@ function handleSubmit() {
     return
   }
 
-  const redirectTarget = typeof route.query.redirect === 'string' ? route.query.redirect : '/todos'
-  router.push(redirectTarget)
+  const redirectTarget =
+    typeof route.query.redirect === 'string' && route.query.redirect.length > 0
+      ? route.query.redirect
+      : '/todos'
+  void router.push(redirectTarget)
 }
 </script>
 
@@ -36,7 +39,7 @@ function handleSubmit() {
       Учебная авторизация без сервера: данные хранятся локально в браузере.
     </p>
 
-    <form class="auth-form" @submit.prevent="handleSubmit" novalidate>
+    <form class="auth-form" novalidate @submit.prevent="handleSubmit">
       <p v-if="errorMessage" class="form-error" role="alert">
         {{ errorMessage }}
       </p>

@@ -1,18 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import TodoItem from './TodoItem.vue'
+import type { TodoItem as TodoModel } from '../types/todo'
 
-defineProps({
-  tasks: {
-    type: Array,
-    required: true,
-  },
-  hasSearchQuery: {
-    type: Boolean,
-    default: false,
-  },
-})
+withDefaults(
+  defineProps<{
+    tasks: TodoModel[]
+    hasSearchQuery?: boolean
+  }>(),
+  {
+    hasSearchQuery: false
+  }
+)
 
-const emit = defineEmits(['toggle', 'edit', 'delete'])
+const emit = defineEmits<{
+  toggle: [id: string]
+  edit: [task: TodoModel, triggerEl: HTMLElement | null]
+  delete: [id: string, triggerEl: HTMLElement | null]
+}>()
 </script>
 
 <template>
@@ -20,14 +24,14 @@ const emit = defineEmits(['toggle', 'edit', 'delete'])
     v-if="tasks.length > 0"
     class="task-list"
     aria-label="Список задач"
-    style="margin-top: 20px;"
+    style="margin-top: 20px"
   >
     <TodoItem
       v-for="task in tasks"
       :key="task.id"
       :task="task"
       @toggle="(id) => emit('toggle', id)"
-      @edit="(task, triggerEl) => emit('edit', task, triggerEl)"
+      @edit="(item, triggerEl) => emit('edit', item, triggerEl)"
       @delete="(id, triggerEl) => emit('delete', id, triggerEl)"
     />
   </ul>
