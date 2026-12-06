@@ -1,22 +1,23 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from './user'
+import type { TodoItem, TodoUpdates } from '../types/todo'
 
 export const useTodoStore = defineStore(
   'todo',
   () => {
-    const tasks = ref([])
-    const searchQuery = ref('')
+    const tasks = ref<TodoItem[]>([])
+    const searchQuery = ref<string>('')
 
     const userStore = useUserStore()
 
-    const userTasks = computed(() => {
+    const userTasks = computed<TodoItem[]>(() => {
       const activeUserId = userStore.currentUser?.id
       if (!activeUserId) return []
       return tasks.value.filter((task) => task.userId === activeUserId)
     })
 
-    const filteredTasks = computed(() => {
+    const filteredTasks = computed<TodoItem[]>(() => {
       const query = searchQuery.value.trim().toLowerCase()
       if (!query) return userTasks.value
 
@@ -25,24 +26,28 @@ export const useTodoStore = defineStore(
       )
     })
 
-    function addTask(title) {
+    function addTask(title: string): TodoItem | null {
       const activeUserId = userStore.currentUser?.id
       const cleanTitle = (title || '').trim()
       if (!activeUserId || !cleanTitle) return null
 
-      const newTask = {
-        id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      const newTask: TodoItem = {
+        id:
+          typeof crypto !== 'undefined' &&
+          typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
         userId: activeUserId,
         title: cleanTitle,
         completed: false,
-        createdAt: Date.now(),
+        createdAt: Date.now()
       }
 
       tasks.value.unshift(newTask)
       return newTask
     }
 
-    function updateTask(taskId, updates) {
+    function updateTask(taskId: string, updates: TodoUpdates): void {
       const activeUserId = userStore.currentUser?.id
       if (!activeUserId) return
 
@@ -64,7 +69,7 @@ export const useTodoStore = defineStore(
       }
     }
 
-    function toggleTask(taskId) {
+    function toggleTask(taskId: string): void {
       const activeUserId = userStore.currentUser?.id
       if (!activeUserId) return
 
@@ -76,7 +81,7 @@ export const useTodoStore = defineStore(
       }
     }
 
-    function deleteTask(taskId) {
+    function deleteTask(taskId: string): void {
       const activeUserId = userStore.currentUser?.id
       if (!activeUserId) return
 
@@ -85,7 +90,7 @@ export const useTodoStore = defineStore(
       )
     }
 
-    function setSearchQuery(query) {
+    function setSearchQuery(query?: string | null): void {
       searchQuery.value = query ?? ''
     }
 
@@ -98,10 +103,10 @@ export const useTodoStore = defineStore(
       updateTask,
       toggleTask,
       deleteTask,
-      setSearchQuery,
+      setSearchQuery
     }
   },
   {
-    persist: true,
+    persist: true
   }
 )
