@@ -1,4 +1,4 @@
-@use "../utils" as *;
+@use '../utils' as *;
 
 // Переключатель темы
 
@@ -14,7 +14,9 @@
   color: var(--color-text);
   cursor: pointer;
   font-size: rem(18px);
-  transition: background $transition-fast, border-color $transition-fast;
+  transition:
+    background $transition-fast,
+    border-color $transition-fast;
 
   &:hover {
     border-color: var(--color-accent);

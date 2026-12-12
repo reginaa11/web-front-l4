@@ -1,4 +1,4 @@
-@use "../utils" as *;
+@use '../utils' as *;
 
 // Задача в списке
 
@@ -10,7 +10,9 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: $radius-sm;
-  transition: border-color $transition-fast, background $transition-fast;
+  transition:
+    border-color $transition-fast,
+    background $transition-fast;
 
   &:hover {
     border-color: var(--color-accent);

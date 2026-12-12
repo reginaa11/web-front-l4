@@ -1,4 +1,4 @@
-@use "../utils" as *;
+@use '../utils' as *;
 
 // Кнопка — со всеми состояниями и модификаторами
 
@@ -17,7 +17,9 @@
   border: 1.5px solid var(--color-accent);
   border-radius: $radius-sm;
   cursor: pointer;
-  transition: background $transition-fast, border-color $transition-fast,
+  transition:
+    background $transition-fast,
+    border-color $transition-fast,
     transform $transition-fast;
 
   // --- Состояния ---

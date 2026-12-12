@@ -62,7 +62,7 @@ onMounted(() => {
 watch(
   () => todoStore.searchQuery,
   (query) => {
-    const count = todoStore.filteredTasks.length
+    const count = todoStore.visibleTasks.length
     if (query.trim()) {
       liveAnnouncement.value = `Найдено задач: ${count}`
     }
@@ -229,10 +229,10 @@ function handleSearchInput(event: Event): void {
       </div>
     </div>
 
-    <div v-if="todoStore.filteredTasks.length > 0">
+    <div v-if="todoStore.visibleTasks.length > 0">
       <ul class="todo-list" aria-label="Список задач пользователя">
         <li
-          v-for="task in todoStore.filteredTasks"
+          v-for="task in todoStore.visibleTasks"
           :key="task.id"
           class="todo-item"
           :class="{ 'todo-item--completed': task.completed }"

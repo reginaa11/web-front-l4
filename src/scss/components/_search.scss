@@ -1,4 +1,4 @@
-@use "../utils" as *;
+@use '../utils' as *;
 
 // Поиск задач
 
@@ -16,7 +16,9 @@
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
   border-radius: $radius-sm;
-  transition: border-color $transition-fast, box-shadow $transition-fast;
+  transition:
+    border-color $transition-fast,
+    box-shadow $transition-fast;
 
   &::placeholder {
     color: var(--color-muted);
