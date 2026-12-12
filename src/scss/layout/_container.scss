@@ -1,4 +1,4 @@
-@use "../utils" as *;
+@use '../utils' as *;
 // Общий контейнер и layout приложения
 
 .container {
@@ -7,7 +7,7 @@
   margin: 0 auto;
   padding: 0 16px;
 
-  @include respond-to("tablet") {
+  @include respond-to('tablet') {
     padding: 0 24px;
   }
 }
@@ -22,7 +22,7 @@
   flex: 1;
   padding: 24px 0 60px;
 
-  @include respond-to("tablet") {
+  @include respond-to('tablet') {
     padding: 32px 0 80px;
   }
 }

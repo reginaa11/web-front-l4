@@ -1,10 +1,12 @@
-@use "../utils" as *;
+@use '../utils' as *;
 // Шапка приложения
 
 .app-header {
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-  transition: background $transition-base, border-color $transition-base;
+  transition:
+    background $transition-base,
+    border-color $transition-base;
 }
 
 .app-header__inner {
@@ -22,7 +24,7 @@
   color: var(--color-text);
   margin: 0;
 
-  @include respond-to("tablet") {
+  @include respond-to('tablet') {
     font-size: rem(26px);
   }
 }

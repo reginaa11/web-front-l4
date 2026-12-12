@@ -1,23 +1,31 @@
-<script setup>
+<script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
+import type { TodoItem } from '../types/todo'
 
-const props = defineProps({
-  open: {
-    type: Boolean,
-    required: true,
-  },
-  task: {
-    type: Object,
-    default: null,
-  },
-})
+export interface TodoModalDraft {
+  id?: string | null
+  title: string
+}
 
-const emit = defineEmits(['close', 'save'])
+const props = withDefaults(
+  defineProps<{
+    open: boolean
+    task?: TodoItem | TodoModalDraft | null
+  }>(),
+  {
+    task: null
+  }
+)
 
-const dialogRef = ref(null)
-const inputRef = ref(null)
-const title = ref('')
-const error = ref('')
+const emit = defineEmits<{
+  close: []
+  save: [payload: TodoModalDraft]
+}>()
+
+const dialogRef = ref<HTMLDialogElement | null>(null)
+const inputRef = ref<HTMLInputElement | null>(null)
+const title = ref<string>('')
+const error = ref<string>('')
 
 watch(
   () => props.open,
@@ -39,13 +47,13 @@ watch(
   }
 )
 
-function handleInput() {
+function handleInput(): void {
   if (title.value.trim().length > 0) {
     error.value = ''
   }
 }
 
-function handleSubmit() {
+function handleSubmit(): void {
   const cleanTitle = title.value.trim()
   if (!cleanTitle) {
     error.value = 'Введите название задачи'
@@ -54,12 +62,12 @@ function handleSubmit() {
   }
 
   emit('save', {
-    id: props.task ? props.task.id : null,
-    title: cleanTitle,
+    id: props.task && 'id' in props.task ? (props.task.id ?? null) : null,
+    title: cleanTitle
   })
 }
 
-function handleCancel(event) {
+function handleCancel(event: Event): void {
   event.preventDefault()
   emit('close')
 }
@@ -72,7 +80,12 @@ function handleCancel(event) {
     aria-labelledby="task-dialog-title"
     @cancel="handleCancel"
   >
-    <form method="dialog" class="modal__body" novalidate @submit.prevent="handleSubmit">
+    <form
+      method="dialog"
+      class="modal__body"
+      novalidate
+      @submit.prevent="handleSubmit"
+    >
       <h2 id="task-dialog-title" class="modal__title">
         {{ task ? 'Редактировать задачу' : 'Новая задача' }}
       </h2>
@@ -101,9 +114,7 @@ function handleCancel(event) {
         >
           Отмена
         </button>
-        <button type="submit" class="button">
-          Сохранить
-        </button>
+        <button type="submit" class="button">Сохранить</button>
       </div>
     </form>
   </dialog>

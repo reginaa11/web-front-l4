@@ -1,12 +1,23 @@
-<script setup>
-defineProps({
-  modelValue: {
-    type: String,
-    default: '',
-  },
-})
+<script setup lang="ts">
+withDefaults(
+  defineProps<{
+    modelValue?: string
+  }>(),
+  {
+    modelValue: ''
+  }
+)
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+}>()
+
+function handleInput(event: Event): void {
+  const target = event.target
+  if (target instanceof HTMLInputElement) {
+    emit('update:modelValue', target.value)
+  }
+}
 </script>
 
 <template>
@@ -19,7 +30,7 @@ const emit = defineEmits(['update:modelValue'])
       placeholder="Найти задачу..."
       autocomplete="off"
       :value="modelValue"
-      @input="emit('update:modelValue', $event.target.value)"
+      @input="handleInput"
     />
   </div>
 </template>
