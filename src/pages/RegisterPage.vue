@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
@@ -6,20 +6,20 @@ import { useUserStore } from '../stores/user'
 const router = useRouter()
 const userStore = useUserStore()
 
-const email = ref('')
-const password = ref('')
-const confirmPassword = ref('')
-const errorMessage = ref('')
-const successMessage = ref('')
+const email = ref<string>('')
+const password = ref<string>('')
+const confirmPassword = ref<string>('')
+const errorMessage = ref<string>('')
+const successMessage = ref<string>('')
 
-function handleSubmit() {
+function handleSubmit(): void {
   errorMessage.value = ''
   successMessage.value = ''
 
   const result = userStore.register({
     email: email.value,
     password: password.value,
-    confirmPassword: confirmPassword.value,
+    confirmPassword: confirmPassword.value
   })
 
   if (!result.ok) {
@@ -31,7 +31,7 @@ function handleSubmit() {
   email.value = ''
   password.value = ''
   confirmPassword.value = ''
-  router.push({ name: 'login' })
+  void router.push({ name: 'login' })
 }
 </script>
 
@@ -39,10 +39,11 @@ function handleSubmit() {
   <section class="auth-page" aria-labelledby="register-title">
     <h1 id="register-title">Регистрация</h1>
     <p class="auth-note">
-      Учебная авторизация без сервера: используйте только вымышленный email и учебный пароль.
+      Учебная авторизация без сервера: используйте только вымышленный email и
+      учебный пароль.
     </p>
 
-    <form class="auth-form" @submit.prevent="handleSubmit" novalidate>
+    <form class="auth-form" novalidate @submit.prevent="handleSubmit">
       <p v-if="errorMessage" class="form-error" role="alert">
         {{ errorMessage }}
       </p>

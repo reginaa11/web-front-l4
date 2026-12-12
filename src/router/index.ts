@@ -1,4 +1,8 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import {
+  createRouter,
+  createWebHashHistory,
+  type RouteRecordRaw
+} from 'vue-router'
 import { useUserStore } from '../stores/user'
 
 import LoginPage from '../pages/LoginPage.vue'
@@ -6,46 +10,53 @@ import RegisterPage from '../pages/RegisterPage.vue'
 import TodoPage from '../pages/TodoPage.vue'
 import AboutPage from '../pages/AboutPage.vue'
 
-const routes = [
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    guestOnly?: boolean
+  }
+}
+
+const routes: RouteRecordRaw[] = [
   {
     path: '/',
     redirect: () => {
       const userStore = useUserStore()
       return userStore.isAuthenticated ? '/todos' : '/login'
-    },
+    }
   },
   {
     path: '/login',
     name: 'login',
     component: LoginPage,
-    meta: { guestOnly: true },
+    meta: { guestOnly: true }
   },
   {
     path: '/register',
     name: 'register',
     component: RegisterPage,
-    meta: { guestOnly: true },
+    meta: { guestOnly: true }
   },
   {
     path: '/todos',
     name: 'todos',
     component: TodoPage,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true }
   },
   {
     path: '/about',
     name: 'about',
-    component: AboutPage,
+    component: AboutPage
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/',
-  },
+    redirect: '/'
+  }
 ]
 
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
-  routes,
+  routes
 })
 
 router.beforeEach((to) => {

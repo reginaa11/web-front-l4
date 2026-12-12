@@ -1,27 +1,43 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
+import type {
+  AuthResult,
+  LoginPayload,
+  RegisterPayload,
+  User
+} from '../types/user'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const useUserStore = defineStore(
   'user',
   () => {
-    const users = ref([])
-    const currentUser = ref(null)
+    const users = ref<User[]>([])
+    const currentUser = ref<User | null>(null)
 
-    const isAuthenticated = computed(() => Boolean(currentUser.value))
+    const isAuthenticated = computed<boolean>(() => Boolean(currentUser.value))
 
-    function register({ email, password, confirmPassword }) {
+    function register({
+      email,
+      password,
+      confirmPassword
+    }: RegisterPayload): AuthResult {
       const normalizedEmail = (email || '').trim().toLowerCase()
       const rawPassword = password || ''
       const rawConfirm = confirmPassword || ''
 
       if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
-        return { ok: false, error: 'Введите корректный адрес электронной почты.' }
+        return {
+          ok: false,
+          error: 'Введите корректный адрес электронной почты.'
+        }
       }
 
       if (rawPassword.length < 4) {
-        return { ok: false, error: 'Пароль должен содержать минимум 4 символа.' }
+        return {
+          ok: false,
+          error: 'Пароль должен содержать минимум 4 символа.'
+        }
       }
 
       if (rawPassword !== rawConfirm) {
@@ -30,20 +46,27 @@ export const useUserStore = defineStore(
 
       const exists = users.value.some((user) => user.email === normalizedEmail)
       if (exists) {
-        return { ok: false, error: 'Пользователь с таким email уже зарегистрирован.' }
+        return {
+          ok: false,
+          error: 'Пользователь с таким email уже зарегистрирован.'
+        }
       }
 
-      const newUser = {
-        id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      const newUser: User = {
+        id:
+          typeof crypto !== 'undefined' &&
+          typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
         email: normalizedEmail,
-        password: rawPassword,
+        password: rawPassword
       }
 
       users.value.push(newUser)
       return { ok: true, user: { id: newUser.id, email: newUser.email } }
     }
 
-    function login({ email, password }) {
+    function login({ email, password }: LoginPayload): AuthResult {
       const normalizedEmail = (email || '').trim().toLowerCase()
       const rawPassword = password || ''
 
@@ -52,7 +75,8 @@ export const useUserStore = defineStore(
       }
 
       const found = users.value.find(
-        (user) => user.email === normalizedEmail && user.password === rawPassword
+        (user) =>
+          user.email === normalizedEmail && user.password === rawPassword
       )
 
       if (!found) {
@@ -63,7 +87,7 @@ export const useUserStore = defineStore(
       return { ok: true, user: currentUser.value }
     }
 
-    function logout() {
+    function logout(): void {
       currentUser.value = null
     }
 
@@ -73,10 +97,10 @@ export const useUserStore = defineStore(
       isAuthenticated,
       register,
       login,
-      logout,
+      logout
     }
   },
   {
-    persist: true,
+    persist: true
   }
 )

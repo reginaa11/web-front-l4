@@ -1,28 +1,31 @@
-<script setup>
+<script setup lang="ts">
 import { ref, watch, onMounted, nextTick } from 'vue'
 import { useTodoStore } from '../stores/todo'
 import { useUserStore } from '../stores/user'
+import type { TodoItem } from '../types/todo'
+
+type ThemeMode = 'light' | 'dark'
 
 const todoStore = useTodoStore()
 const userStore = useUserStore()
 
 const THEME_STORAGE_KEY = 'todo_theme_lab7'
-const theme = ref('light')
+const theme = ref<ThemeMode>('light')
 
-const newTaskTitle = ref('')
-const newTaskInputRef = ref(null)
+const newTaskTitle = ref<string>('')
+const newTaskInputRef = ref<HTMLInputElement | null>(null)
 
-const dialogRef = ref(null)
-const editingTaskId = ref(null)
-const editTitle = ref('')
-const editCompleted = ref(false)
-const editInputRef = ref(null)
-const lastTriggerElement = ref(null)
+const dialogRef = ref<HTMLDialogElement | null>(null)
+const editingTaskId = ref<string | null>(null)
+const editTitle = ref<string>('')
+const editCompleted = ref<boolean>(false)
+const editInputRef = ref<HTMLInputElement | null>(null)
+const lastTriggerElement = ref<HTMLElement | null>(null)
 
-const liveAnnouncement = ref('')
+const liveAnnouncement = ref<string>('')
 
-function applyTheme(nextTheme) {
-  const safeTheme = nextTheme === 'dark' ? 'dark' : 'light'
+function applyTheme(nextTheme: string): void {
+  const safeTheme: ThemeMode = nextTheme === 'dark' ? 'dark' : 'light'
   theme.value = safeTheme
   document.documentElement.setAttribute('data-theme', safeTheme)
   try {
@@ -32,19 +35,22 @@ function applyTheme(nextTheme) {
   }
 }
 
-function toggleTheme() {
+function toggleTheme(): void {
   applyTheme(theme.value === 'dark' ? 'light' : 'dark')
   liveAnnouncement.value =
     theme.value === 'dark' ? 'Включена тёмная тема' : 'Включена светлая тема'
 }
 
 onMounted(() => {
-  let savedTheme = 'light'
+  let savedTheme: ThemeMode = 'light'
   try {
     const raw = localStorage.getItem(THEME_STORAGE_KEY)
     if (raw === 'dark' || raw === 'light') {
       savedTheme = raw
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    } else if (
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    ) {
       savedTheme = 'dark'
     }
   } catch {
@@ -63,7 +69,7 @@ watch(
   }
 )
 
-function handleAddTask() {
+function handleAddTask(): void {
   const title = newTaskTitle.value.trim()
   if (!title) {
     liveAnnouncement.value = 'Введите текст задачи перед добавлением'
@@ -79,14 +85,14 @@ function handleAddTask() {
   }
 }
 
-function handleToggleComplete(task) {
+function handleToggleComplete(task: TodoItem): void {
   todoStore.toggleTask(task.id)
   liveAnnouncement.value = task.completed
     ? `Задача «${task.title}» отмечена как выполненная`
     : `Задача «${task.title}» отмечена как невыполненная`
 }
 
-function handleDeleteTask(task, event) {
+function handleDeleteTask(task: TodoItem, event?: Event): void {
   todoStore.deleteTask(task.id)
   liveAnnouncement.value = `Задача «${task.title}» удалена`
   if (event?.currentTarget instanceof HTMLElement) {
@@ -94,7 +100,7 @@ function handleDeleteTask(task, event) {
   }
 }
 
-async function openEditModal(task, event) {
+async function openEditModal(task: TodoItem, event?: Event): Promise<void> {
   editingTaskId.value = task.id
   editTitle.value = task.title
   editCompleted.value = Boolean(task.completed)
@@ -110,7 +116,7 @@ async function openEditModal(task, event) {
   editInputRef.value?.focus()
 }
 
-function closeEditModal() {
+function closeEditModal(): void {
   const dialog = dialogRef.value
   if (dialog && dialog.open) {
     dialog.close()
@@ -125,7 +131,7 @@ function closeEditModal() {
   lastTriggerElement.value = null
 }
 
-function handleSaveEdit() {
+function handleSaveEdit(): void {
   const cleanTitle = editTitle.value.trim()
   if (!cleanTitle) {
     liveAnnouncement.value = 'Название задачи не может быть пустым'
@@ -136,7 +142,7 @@ function handleSaveEdit() {
   if (editingTaskId.value) {
     todoStore.updateTask(editingTaskId.value, {
       title: cleanTitle,
-      completed: editCompleted.value,
+      completed: editCompleted.value
     })
     liveAnnouncement.value = `Задача «${cleanTitle}» обновлена`
   }
@@ -144,9 +150,16 @@ function handleSaveEdit() {
   closeEditModal()
 }
 
-function handleDialogCancel(event) {
+function handleDialogCancel(event: Event): void {
   event.preventDefault()
   closeEditModal()
+}
+
+function handleSearchInput(event: Event): void {
+  const target = event.target
+  if (target instanceof HTMLInputElement) {
+    todoStore.setSearchQuery(target.value)
+  }
 }
 </script>
 
@@ -168,7 +181,11 @@ function handleDialogCancel(event) {
         type="button"
         class="theme-toggle-btn"
         :aria-pressed="theme === 'dark'"
-        :aria-label="theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'"
+        :aria-label="
+          theme === 'dark'
+            ? 'Переключить на светлую тему'
+            : 'Переключить на тёмную тему'
+        "
         @click="toggleTheme"
       >
         {{ theme === 'dark' ? 'Светлая тема' : 'Тёмная тема' }}
@@ -198,7 +215,7 @@ function handleDialogCancel(event) {
           :value="todoStore.searchQuery"
           type="search"
           placeholder="Введите слово для поиска..."
-          @input="todoStore.setSearchQuery($event.target.value)"
+          @input="handleSearchInput"
         />
         <button
           v-if="todoStore.searchQuery"
