@@ -2,7 +2,7 @@
 
 **Автор:** Симоненко Регина Зиядиновна  
 **Группа:** ФИТ-241  
-**Опубликованная версия:** `[https://reginaa11.github.io/web-front-l4/](https://reginaa11.github.io/web-front-l4/)`
+**Опубликованная версия:** `https://reginaa11.github.io/web-front-l4/`
 
 ## Описание проекта
 
