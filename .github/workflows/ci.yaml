@@ -2,7 +2,7 @@ name: Build and publish To-Do
 
 on:
   push:
-    branches: [lab7]
+    branches: [lab7, lab-10, main]
   workflow_dispatch:
 
 permissions:
